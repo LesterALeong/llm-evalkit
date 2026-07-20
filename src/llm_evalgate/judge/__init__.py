@@ -21,6 +21,13 @@ from .pairwise import (
     parse_pairwise,
     position_bias_rate,
 )
+from .policy import (
+    ReviewPolicyMetrics,
+    ReviewPolicySelection,
+    evaluate_review_policy,
+    score_labeled_samples,
+    select_review_policy,
+)
 
 __all__ = [
     # base
@@ -46,6 +53,11 @@ __all__ = [
     "CalibrationReport",
     "calibrate_judge",
     "verbosity_bias",
+    "ReviewPolicyMetrics",
+    "ReviewPolicySelection",
+    "evaluate_review_policy",
+    "select_review_policy",
+    "score_labeled_samples",
     # bias correction
     "rogan_gladen",
     "CorrectedRate",

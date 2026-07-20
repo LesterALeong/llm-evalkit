@@ -429,6 +429,44 @@ if result.needs_review:
     send_to_human_queue(answer)
 ```
 
+## Tune the threshold and human-review budget
+
+A fixed `0.6` threshold is a guess unless its error tradeoff was measured. `select_review_policy` uses a labeled **calibration split** to choose the judge threshold and uncertainty band that minimize an explicit cost: false accepts, false rejects, and human review can each have different prices. `min_coverage` prevents a superficially perfect policy that sends everything to a person.
+
+```python
+from llm_evalgate import (
+    evaluate_review_policy,
+    score_labeled_samples,
+    select_review_policy,
+)
+
+cal_scores, cal_labels = score_labeled_samples(judge, calibration_samples)
+selection = select_review_policy(
+    cal_scores,
+    cal_labels,
+    false_accept_cost=5.0,  # shipping a bad answer is expensive
+    false_reject_cost=1.0,
+    review_cost=0.25,
+    min_coverage=0.70,
+)
+
+# Report only on untouched holdout data. Reusing calibration data here leaks.
+test_scores, test_labels = score_labeled_samples(judge, holdout_samples)
+policy = selection.policy
+heldout = evaluate_review_policy(
+    test_scores,
+    test_labels,
+    threshold=policy.threshold,
+    review_margin=policy.review_margin,
+    false_accept_cost=selection.false_accept_cost,
+    false_reject_cost=selection.false_reject_cost,
+    review_cost=selection.review_cost,
+)
+print(heldout.table())
+```
+
+The report makes the deployment tradeoff auditable: automatic coverage, review rate, automatic accuracy, escaped false-accept/false-reject rates, and expected cost. See [`examples/review_policy.py`](examples/review_policy.py) for a complete offline calibration/holdout experiment.
+
 ## Deterministic gates first, judge when you need to
 
 Reach for the cheapest check that works:
