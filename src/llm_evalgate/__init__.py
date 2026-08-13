@@ -34,7 +34,9 @@ from .bench import (
     holm,
     load_golden,
     min_detectable_effect,
+    render_dashboard,
     required_sample_size,
+    write_dashboard,
 )
 from .eval.dimension import Dimension, DimensionResult
 from .eval.harness import EvalHarness, EvalReport
@@ -131,4 +133,7 @@ __all__ = [
     "RegressionGate",
     "GateReport",
     "GateRow",
+    # dashboard
+    "render_dashboard",
+    "write_dashboard",
 ]

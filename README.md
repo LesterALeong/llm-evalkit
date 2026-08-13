@@ -325,6 +325,26 @@ It catches every formatting, policy, and readability violation but misses all 9 
 
 Those `[low, high]` columns are 95% bootstrap confidence intervals, on by default. They are not decoration: at `n=60` the minimum detectable effect is about `0.145`, so a 2-point regression is inside the noise. The library tells you that rather than letting you pretend a point estimate is precise — see [confidence intervals and the regression gate](#confidence-intervals-power-and-the-regression-gate) below.
 
+### Share a decision-grade HTML report
+
+Terminal tables are useful in CI; reviewers and research leads need the decision and its evidence in one artifact. `write_dashboard` produces a self-contained HTML report with metric confidence intervals, the confusion matrix, slice performance, and an optional regression-gate decision. It embeds no scripts, remote assets, sample text, or sample metadata values.
+
+```python
+from llm_evalgate import BenchmarkResult, RegressionGate, write_dashboard
+
+baseline = BenchmarkResult.load("baseline.json")
+gate_report = RegressionGate(metrics="all").check(result, baseline)
+
+write_dashboard(
+    "artifacts/eval-report.html",
+    result,
+    gate=gate_report,
+    title="Release candidate evaluation",
+)
+```
+
+The result is portable enough to publish as a CI artifact or send directly to a decision-maker. Use `render_dashboard(...)` instead when another system owns the file or response.
+
 ## Confidence intervals, power, and the regression gate
 
 A benchmark number with no error bar is a guess with a decimal point. Every `BenchmarkRunner` metric ships with a percentile bootstrap CI, and two power helpers tell you whether your dataset can even resolve the regression you want to gate on.

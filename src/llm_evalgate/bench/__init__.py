@@ -1,3 +1,4 @@
+from .dashboard import render_dashboard, write_dashboard
 from .gate import GateReport, GateRow, RegressionGate
 from .metrics import (
     accuracy,
@@ -60,4 +61,7 @@ __all__ = [
     "RegressionGate",
     "GateReport",
     "GateRow",
+    # dashboard
+    "render_dashboard",
+    "write_dashboard",
 ]
