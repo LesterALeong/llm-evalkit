@@ -325,6 +325,25 @@ It catches every formatting, policy, and readability violation but misses all 9 
 
 Those `[low, high]` columns are 95% bootstrap confidence intervals, on by default. They are not decoration: at `n=60` the minimum detectable effect is about `0.145`, so a 2-point regression is inside the noise. The library tells you that rather than letting you pretend a point estimate is precise — see [confidence intervals and the regression gate](#confidence-intervals-power-and-the-regression-gate) below.
 
+### Finite-population pass@k and pass^k
+
+For repeated attempts on the same coding task, `evaluate_pass_k` reports two complementary finite-population rates. `pass@k` is the probability that at least one of `k` attempts passes; `pass^k` is the probability that all `k` attempts pass. Both sample subsets without replacement from the `n` observed attempts, using `1 - C(n-c, k) / C(n, k)` and `C(c, k) / C(n, k)` for `c` passing attempts. Results are macro-averaged across tasks, so each task has equal weight.
+
+```python
+from llm_evalgate import Trial, evaluate_pass_k
+
+trials = (
+    Trial("parse_json", "offline-demo", 0, True),
+    Trial("parse_json", "offline-demo", 1, False),
+    Trial("refactor_api", "offline-demo", 0, True),
+    Trial("refactor_api", "offline-demo", 1, True),
+)
+report = evaluate_pass_k(trials, k=1)
+print(report.mean_pass_at_k, report.mean_pass_pow_k)
+```
+
+The [`examples/passk_coding_tasks.py`](examples/passk_coding_tasks.py) fixture contains multiple coding tasks with pre-scored simulated outcomes; it contains no model results and makes no model calls. Inputs must be one balanced observed cohort with the same positive number of contiguous attempts (`0..n-1`) for every supplied task. Reconcile supplied rows against the planned cohort first: these shape checks cannot prove that an unlisted task or trailing attempt was not omitted. This helper intentionally reports point estimates only: its finite-subset estimand is different from the existing bootstrap CI helper, so no confidence interval is attached here. For the motivation and terminology, see Anthropic's official discussion of agent evaluations: [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents).
+
 ### Share a decision-grade HTML report
 
 Terminal tables are useful in CI; reviewers and research leads need the decision and its evidence in one artifact. `write_dashboard` produces a self-contained HTML report with metric confidence intervals, the confusion matrix, slice performance, and an optional regression-gate decision. It embeds no scripts, remote assets, sample text, or sample metadata values.

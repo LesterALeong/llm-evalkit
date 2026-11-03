@@ -13,6 +13,7 @@ from .metrics import (
     regression_catch_rate,
     spearman,
 )
+from .passk import PassKReport, TaskPassK, Trial, evaluate_pass_k
 from .runner import (
     BenchmarkResult,
     BenchmarkRunner,
@@ -64,4 +65,9 @@ __all__ = [
     # dashboard
     "render_dashboard",
     "write_dashboard",
+    # pass@k / pass^k
+    "Trial",
+    "TaskPassK",
+    "PassKReport",
+    "evaluate_pass_k",
 ]

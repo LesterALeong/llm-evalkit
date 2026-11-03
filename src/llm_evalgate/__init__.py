@@ -25,11 +25,15 @@ from .bench import (
     CorrectionResult,
     GateReport,
     GateRow,
+    PassKReport,
     RegressionGate,
+    TaskPassK,
+    Trial,
     all_metrics,
     benjamini_hochberg,
     bootstrap_ci,
     correct_pvalues,
+    evaluate_pass_k,
     fingerprint_samples,
     holm,
     load_golden,
@@ -136,4 +140,9 @@ __all__ = [
     # dashboard
     "render_dashboard",
     "write_dashboard",
+    # pass@k / pass^k
+    "Trial",
+    "TaskPassK",
+    "PassKReport",
+    "evaluate_pass_k",
 ]
