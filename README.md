@@ -327,6 +327,15 @@ Those `[low, high]` columns are 95% bootstrap confidence intervals, on by defaul
 
 ### Finite-population pass@k and pass^k
 
+PyPI currently provides `llm-evalgate` 0.6.0. The `pass@k` and `pass^k` helper shown here is available in the current source tree only. It was added after the `v0.6.0` tag and is not included in that release. Use a current checkout for a source install and run the existing offline example.
+
+```bash
+git clone https://github.com/LesterALeong/llm-evalgate.git
+cd llm-evalgate
+python -m pip install -e .
+python examples/passk_coding_tasks.py
+```
+
 For repeated attempts on the same coding task, `evaluate_pass_k` reports two complementary finite-population rates. `pass@k` is the probability that at least one of `k` attempts passes; `pass^k` is the probability that all `k` attempts pass. Both sample subsets without replacement from the `n` observed attempts, using `1 - C(n-c, k) / C(n, k)` and `C(c, k) / C(n, k)` for `c` passing attempts. Results are macro-averaged across tasks, so each task has equal weight.
 
 ```python
